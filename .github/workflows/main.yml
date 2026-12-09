@@ -1,0 +1,33 @@
+name: Build Oxidizer Docker Image
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build-image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Oxidizer Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          tags: oxidizer:latest
+          outputs: type=docker,dest=/tmp/oxidizer-image.tar
+
+      - name: Compress Docker image
+        run: gzip /tmp/oxidizer-image.tar
+
+      - name: Upload Docker Image Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxidizer-docker-image
+          path: /tmp/oxidizer-image.tar.gz
